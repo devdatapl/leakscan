@@ -1,0 +1,46 @@
+name: leakscan
+description: Scan the commits of a pull request (or the whole history) for secrets and upload SARIF to code scanning.
+branding:
+  icon: shield
+  color: red
+inputs:
+  range:
+    description: Revision range to scan. Default for pull requests is base..head; otherwise all history.
+    required: false
+    default: ""
+  baseline:
+    description: Path to a baseline file with accepted findings.
+    required: false
+    default: ""
+  version:
+    description: leakscan version (git tag) to install.
+    required: false
+    default: "v0.1.0"
+runs:
+  using: composite
+  steps:
+    - name: Install leakscan
+      shell: bash
+      run: cargo install --locked --git https://github.com/devdatapl/leakscan --tag "${{ inputs.version }}" leakscan
+    - name: Scan
+      shell: bash
+      env:
+        RANGE: ${{ inputs.range }}
+        BASELINE: ${{ inputs.baseline }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        args=(git . --format sarif --output leakscan.sarif)
+        if [ -n "$RANGE" ]; then args+=(--range "$RANGE")
+        elif [ -n "$BASE_SHA" ]; then args+=(--range "$BASE_SHA..$HEAD_SHA"); fi
+        if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+        set +e; leakscan "${args[@]}"; code=$?; set -e
+        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+        exit $code
+      id: scan
+    - name: Upload SARIF
+      if: always()
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: leakscan.sarif
+        category: leakscan

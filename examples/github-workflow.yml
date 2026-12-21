@@ -1,0 +1,17 @@
+# .github/workflows/secrets.yml in a repository you want to protect.
+name: secrets
+on:
+  pull_request:
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  leakscan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0          # the PR range needs the base commit
+      - uses: devdatapl/leakscan@v0.1.0
+        with:
+          baseline: .leakscan-baseline.json

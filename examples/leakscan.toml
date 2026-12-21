@@ -1,0 +1,23 @@
+# Copy to .leakscan.toml in the repository root.
+
+# Rules you do not want (ids from `leakscan rules`).
+disable_rules = []
+
+# Skip files larger than this (bytes). Default 2 MiB.
+max_file_size = 2097152
+
+[allowlist]
+# Paths relative to the repository root.
+paths = ["**/testdata/**", "**/*.snap", "docs/examples/**"]
+# Regexes matched against the secret itself.
+regexes = []
+# Case-insensitive words that mark documentation values (these are the defaults).
+stopwords = ["example", "placeholder", "dummy", "sample", "fake"]
+
+# Organisation-specific token formats.
+[[rules]]
+id = "acme-service-token"
+description = "ACME internal service token"
+regex = '''\b(acme_[a-f0-9]{32})\b'''
+keywords = ["acme_"]
+severity = "high"

@@ -1,0 +1,36 @@
+[package]
+name = "leakscan"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Fast secret scanner for working trees, git history and staged changes, with SARIF output"
+license = "MIT"
+repository = "https://github.com/devdatapl/leakscan"
+readme = "README.md"
+keywords = ["security", "secrets", "git", "sarif", "devsecops"]
+categories = ["command-line-utilities", "development-tools"]
+
+[dependencies]
+aho-corasick = "1.1.5"
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+globset = "0.4.22"
+hex = "0.4.3"
+ignore = "0.4.35"
+rayon = "1.12.0"
+regex = "1.13.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+toml = "1.2.3"
+
+[dev-dependencies]
+assert_cmd = "2.2.2"
+predicates = "3.1.4"
+proptest = "1.12.0"
+tempfile = "3.27.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

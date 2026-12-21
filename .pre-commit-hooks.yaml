@@ -1,0 +1,7 @@
+- id: leakscan
+  name: leakscan (staged secrets)
+  description: Block commits that add credentials.
+  entry: leakscan staged
+  language: rust
+  pass_filenames: false
+  stages: [pre-commit]
