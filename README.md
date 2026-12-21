@@ -20,6 +20,10 @@ leakscan: 1 finding(s) (1 critical) in 2 commits, 2 file changes, 0.0 MiB in 68 
 
 (`scripts/demo.sh` reproduces this with a generated key.)
 
+![leakscan finds a key in the git history](docs/images/demo.png)
+
+*The working tree is clean, but the key is still in the git history.*
+
 ## Why
 
 Deleting a leaked key in the next commit does not remove it: it stays in history, in every clone
